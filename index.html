@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modern Haber Sitesi + Chatbot</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Reset & temel */
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    body {
+      background: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+      scroll-behavior: smooth;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(90deg, #4b6cb7, #182848);
+      color: white;
+      padding: 25px 20px;
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 10px rgb(0 0 0 / 0.15);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    nav {
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-between; /* left ve right arası boşluk */
+      align-items: center;
+      padding: 15px 30px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+      flex-shrink: 0;
+      gap: 40px;
+    }
+
+    /* Nav sol ve sağ gruplar */
+    .nav-left, .nav-right {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+
+    nav a {
+      position: relative;
+      color: #5a5a5a;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 5px 0;
+      transition: color 0.3s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 3px;
+      background: #4b6cb7;
+      left: 0;
+      bottom: -4px;
+      transition: width 0.3s ease;
+      border-radius: 3px;
+    }
+    nav a:hover,
+    nav a.active {
+      color: #4b6cb7;
+    }
+    nav a:hover::after,
+    nav a.active::after {
+      width: 100%;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 40px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 3fr 1fr;
+      gap: 40px;
+      flex-grow: 1;
+    }
+
+    /* Haber kartları */
+    .news-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+      gap: 25px;
+    }
+
+    .news-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.07);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .news-card:hover {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: 0 20px 45px rgb(0 0 0 / 0.15);
+    }
+
+    .news-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .news-card:hover img {
+      transform: scale(1.1);
+    }
+
+    .news-content {
+      padding: 20px 25px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .news-content h3 {
+      color: #182848;
+      margin-bottom: 12px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.2;
+      transition: color 0.3s ease;
+    }
+    .news-content p {
+      color: #555;
+      font-size: 1rem;
+      flex-grow: 1;
+      margin-bottom: 20px;
+    }
+
+    .news-meta {
+      font-size: 0.85rem;
+      color: #999;
+      margin-bottom: 15px;
+    }
+
+    .read-more {
+      text-align: right;
+    }
+
+    .read-more a {
+      text-decoration: none;
+      color: #4b6cb7;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.3s ease;
+    }
+    .read-more a:hover {
+      color: #182848;
+      text-decoration: underline;
+    }
+
+    aside {
+      background: white;
+      border-radius: 15px;
+      padding: 25px 20px;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.07);
+      height: fit-content;
+    }
+
+    aside h4 {
+      border-bottom: 3px solid #4b6cb7;
+      margin-bottom: 20px;
+      color: #4b6cb7;
+      font-weight: 700;
+      font-size: 1.5rem;
+      padding-bottom: 7px;
+      letter-spacing: 1.5px;
+    }
+
+    .sidebar-list {
+      list-style: none;
+    }
+
+    .sidebar-list li {
+      margin-bottom: 18px;
+    }
+
+    .sidebar-list a {
+      text-decoration: none;
+      color: #555;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: color 0.3s ease;
+    }
+
+    .sidebar-list a:hover {
+      color: #4b6cb7;
+      text-decoration: underline;
+    }
+
+    footer {
+      background: #182848;
+      color: white;
+      text-align: center;
+      padding: 22px 0;
+      font-size: 0.9rem;
+      letter-spacing: 0.8px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    /* Chatbot stil */
+    #chatbot-container {
+      display: none;
+      max-width: 800px;
+      margin: 40px auto 60px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      padding: 20px 30px;
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+    }
+
+    #chatbot-container h2 {
+      color: #4b6cb7;
+      margin-bottom: 15px;
+      font-weight: 700;
+      font-size: 2rem;
+      user-select: none;
+    }
+
+    #chat-messages {
+      flex-grow: 1;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 15px;
+      background: #fafafa;
+      font-size: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #chat-form {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    #chat-input {
+      flex-grow: 1;
+      padding: 12px 20px;
+      font-size: 1.1rem;
+      border-radius: 15px;
+      border: 1px solid #ccc;
+      outline-offset: 2px;
+      transition: outline-color 0.3s ease;
+    }
+    #chat-input:focus {
+      outline: 2px solid #4b6cb7;
+    }
+
+    #chat-form button {
+      background: #4b6cb7;
+      color: white;
+      border: none;
+      padding: 0 30px;
+      font-weight: 700;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.3s ease;
+    }
+    #chat-form button:hover:not(:disabled) {
+      background: #182848;
+    }
+    #chat-form button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Mesaj balonları */
+    .message {
+      max-width: 70%;
+      padding: 12px 20px;
+      border-radius: 30px;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    .message.user {
+      background: #4b6cb7;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 5px;
+    }
+    .message.bot {
+      background: #e2e8f0;
+      color: #182848;
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+
+    /* Responsive */
+    @media (max-width: 950px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        padding: 15px;
+      }
+      #chatbot-container {
+        height: 500px;
+        margin: 20px 10px 40px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        position: relative;
+      }
+      nav a {
+        display: none;
+      }
+      nav a.active {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>Haber Sitesi</header>
+
+<nav id="nav-menu">
+  <div class="nav-left">
+    <a data-category="all" class="active">Anasayfa</a>
+    <a data-category="politics">Gündem</a>
+    <a data-category="economy">Ekonomi</a>
+    <a data-category="sports">Spor</a>
+    <a data-category="technology">Teknoloji</a>
+    <a data-category="culture">Kültür & Sanat</a>
+  </div>
+  <div class="nav-right">
+    <a data-category="chatbot">Chatbot</a>
+  </div>
+</nav>
+
+<div class="container" id="main-content">
+  <section class="news-list" id="news-list">
+    <!-- Haberler JS ile yüklenecek -->
+  </section>
+
+  <aside>
+    <h4>Popüler Haberler</h4>
+    <ul class="sidebar-list" id="popular-news">
+      <!-- Popüler haberler JS ile gelecek -->
+    </ul>
+  </aside>
+</div>
+
+<!-- Chatbot bölümü -->
+<div id="chatbot-container" aria-live="polite" aria-label="Chatbot sohbet alanı">
+  <h2>Yapay Zeka Chatbot</h2>
+  <div id="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <form id="chat-form" aria-label="Chat mesaj gönderme formu">
+    <input type="text" id="chat-input" autocomplete="off" placeholder="Mesajınızı yazın..." aria-label="Chat mesajınız" required />
+    <button type="submit" disabled>Gönder</button>
+  </form>
+</div>
+
+<footer>
+  &copy; 2025 Modern Haber Sitesi - Tüm Hakları Saklıdır.
+</footer>
+
+<script>
+  // Haber verileri
+  const newsData = {
+    all: [
+      { title: 'Türkiye Ekonomisi Büyüyor', summary: '2025 yılının ilk çeyreğinde Türkiye ekonomisi %5 büyüdü.', date: '2025-08-15', category: 'economy', img: 'https://picsum.photos/id/1015/400/220' },
+      { title: 'Yeni Teknoloji Trendleri', summary: 'Yapay zeka ve robotik alanında yeni gelişmeler yaşanıyor.', date: '2025-08-14', category: 'technology', img: 'https://picsum.photos/id/1011/400/220' },
+      { title: 'Spor Toto Süper Lig Başladı', summary: '2025-2026 sezonu şampiyonluk yarışına sahne olacak.', date: '2025-08-13', category: 'sports', img: 'https://mutluresim.com/images/2025/08/17/XL7Sol.jpg' },
+      { title: 'Gündemde Siyasi Gelişmeler', summary: 'Meclis’te kritik kararlar alınmaya devam ediyor.', date: '2025-08-12', category: 'politics', img: 'https://picsum.photos/id/1035/400/220' },
+      { title: 'Kültür ve Sanatta Yeni Sergiler', summary: 'Türkiye’nin dört bir yanında yeni sanat etkinlikleri.', date: '2025-08-10', category: 'culture', img: 'https://picsum.photos/id/1056/400/220' },
+    ],
+    politics: [
+      { title: 'Gündemde Siyasi Gelişmeler', summary: 'Meclis’te kritik kararlar alınmaya devam ediyor.', date: '2025-08-12', img: 'https://picsum.photos/id/1035/400/220' },
+      { title: 'Yeni Seçim Sistemi Tartışılıyor', summary: 'Siyasi partiler seçim kanununu değerlendiriyor.', date: '2025-08-08', img: 'https://picsum.photos/id/1042/400/220' }
+    ],
+    economy: [
+      { title: 'Türkiye Ekonomisi Büyüyor', summary: '2025 yılının ilk çeyreğinde Türkiye ekonomisi %5 büyüdü.', date: '2025-08-15', img: 'https://picsum.photos/id/1015/400/220' },
+      { title: 'Faiz Oranları Düşüyor', summary: 'Merkez Bankası faiz oranlarında indirime gitti.', date: '2025-08-10', img: 'https://picsum.photos/id/1019/400/220' }
+    ],
+    sports: [
+      { title: 'Spor Toto Süper Lig Başladı', summary: '2025-2026 sezonu şampiyonluk yarışına sahne olacak.', date: '2025-08-13', img: 'https://picsum.photos/id/1027/400/220' },
+      { title: 'Milli Takım Avrupa Şampiyonu', summary: 'Türkiye milli takımı büyük başarı elde etti.', date: '2025-08-09', img: 'https://picsum.photos/id/1020/400/220' }
+    ],
+    technology: [
+      { title: 'Yeni Teknoloji Trendleri', summary: 'Yapay zeka ve robotik alanında yeni gelişmeler yaşanıyor.', date: '2025-08-14', img: 'https://picsum.photos/id/1011/400/220' },
+      { title: 'Elektrikli Araç Satışları Arttı', summary: 'Türkiye’de elektrikli araçlara talep büyüyor.', date: '2025-08-11', img: 'https://picsum.photos/id/1018/400/220' }
+    ],
+    culture: [
+      { title: 'Kültür ve Sanatta Yeni Sergiler', summary: 'Türkiye’nin dört bir yanında yeni sanat etkinlikleri.', date: '2025-08-10', img: 'https://picsum.photos/id/1056/400/220' },
+      { title: 'Film Festivali Başladı', summary: 'İstanbul Film Festivali büyük ilgi gördü.', date: '2025-08-07', img: 'https://picsum.photos/id/1063/400/220' }
+    ]
+  };
+
+  // Popüler haberler (hardcoded)
+  const popularNews = [
+    { title: 'Dünya Kupası Heyecanı Başlıyor', link: '#' },
+    { title: 'Teknoloji Zirvesinde Öne Çıkanlar', link: '#' },
+    { title: 'Ekonomi Uzmanlarından Değerlendirme', link: '#' },
+    { title: 'Yeni Kültür Etkinlikleri Duyuruldu', link: '#' }
+  ];
+
+  // DOM elemanları
+  const newsList = document.getElementById('news-list');
+  const popularList = document.getElementById('popular-news');
+  const navMenu = document.getElementById('nav-menu');
+  const chatbotContainer = document.getElementById('chatbot-container');
+  const mainContent = document.getElementById('main-content');
+
+  // Haberleri render fonksiyonu
+  function renderNews(category) {
+    let newsToShow;
+
+    if(category === 'all') {
+      // Tüm kategorileri al
+      newsToShow = newsData.all;
+    } else if(newsData[category]) {
+      newsToShow = newsData[category];
+    } else {
+      newsToShow = [];
+    }
+
+    newsList.innerHTML = '';
+
+    if(newsToShow.length === 0) {
+      newsList.innerHTML = '<p>Bu kategoride henüz haber yok.</p>';
+      return;
+    }
+
+    newsToShow.forEach(news => {
+      const card = document.createElement('article');
+      card.classList.add('news-card');
+
+      card.innerHTML = `
+        <img src="${news.img}" alt="${news.title}" />
+        <div class="news-content">
+          <h3>${news.title}</h3>
+          <p>${news.summary}</p>
+          <div class="news-meta">${new Date(news.date).toLocaleDateString('tr-TR')}</div>
+          <div class="read-more"><a href="#" tabindex="0">Devamını Oku →</a></div>
+        </div>
+      `;
+
+      newsList.appendChild(card);
+    });
+  }
+
+  // Popüler haberleri yükle
+  function loadPopularNews() {
+    popularList.innerHTML = '';
+    popularNews.forEach(item => {
+      const li = document.createElement('li');
+      li.innerHTML = `<a href="${item.link}" tabindex="0">${item.title}</a>`;
+      popularList.appendChild(li);
+    });
+  }
+
+  // Navbar tıklama olayları
+  navMenu.addEventListener('click', (e) => {
+    if(e.target.tagName === 'A') {
+      const category = e.target.getAttribute('data-category');
+
+      if(category === 'chatbot') {
+        chatbotContainer.style.display = 'flex';
+        mainContent.style.display = 'none';
+      } else {
+        chatbotContainer.style.display = 'none';
+        mainContent.style.display = 'grid';
+        renderNews(category);
+      }
+
+      // Aktif sınıfını tüm linklerden kaldır ve sadece tıklanan elemana ekle
+      [...navMenu.querySelectorAll('a')].forEach(a => a.classList.remove('active'));
+      e.target.classList.add('active');
+    }
+  });
+
+  // Sayfa ilk yüklendiğinde anasayfa haberleri ve popüler haberler
+  renderNews('all');
+  loadPopularNews();
+
+  /* === Basit Chatbot JS === */
+  const chatMessages = document.getElementById('chat-messages');
+  const chatForm = document.getElementById('chat-form');
+  const chatInput = document.getElementById('chat-input');
+  const chatSubmitBtn = chatForm.querySelector('button');
+
+  // Buton aktif/pasif durumu inputa bağlı
+  chatInput.addEventListener('input', () => {
+    chatSubmitBtn.disabled = chatInput.value.trim().length === 0;
+  });
+
+  // Chatbot cevapları için basit örnek fonksiyon
+  function getBotResponse(message) {
+    message = message.toLowerCase();
+
+    if(message.includes('merhaba') || message.includes('selam')) {
+      return 'Merhaba! Size nasıl yardımcı olabilirim?';
+    }
+    if(message.includes('haber')) {
+      return 'En güncel haberleri soldaki menüden seçebilirsiniz.';
+    }
+    if(message.includes('teşekkür') || message.includes('sağol')) {
+      return 'Rica ederim, her zaman buradayım!';
+    }
+     if (message.includes('merhaba') || message.includes('selam') || message.includes('hi') || message.includes('hoşgeldin')) {
+        return 'Merhaba! Size nasıl yardımcı olabilirim?';
+    }
+
+    // Teşekkür etme ifadeleri
+    if (message.includes('teşekkür') || message.includes('sağol') || message.includes('teşekkür ederim') || message.includes('eyvallah')) {
+        return 'Rica ederim, her zaman buradayım!';
+    }
+
+    // Sayfa veya site ile ilgili ifadeler
+    if (message.includes('sayfa') || message.includes('site') || message.includes('web sitesi') || message.includes('sitem')) {
+        return 'Bu site hakkında daha fazla bilgi almak isterseniz, size yardımcı olabilirim.';
+    }
+
+    // Yardım talepleri
+    if (message.includes('yardım') || message.includes('nasıl yaparım') || message.includes('ne yapmalıyım') || message.includes('yardımcı olur musun')) {
+        return 'Size nasıl yardımcı olabilirim? Lütfen sorunuzu sorun.';
+    }
+
+    // Haberlerle ilgili ifadeler
+    if (message.includes('haber') || message.includes('gündem') || message.includes('son dakika') || message.includes('güncel')) {
+        return 'En güncel haberleri soldaki menüden seçebilirsiniz.';
+    }
+
+    // Tanıtımlar, teşekkürler vs.
+    if (message.includes('teşekkürler') || message.includes('sağolun') || message.includes('çok teşekkür ederim')) {
+        return 'Her zaman yardımcı olmaktan mutluluk duyarım!';
+    }
+    if (message.includes('merhaba') || message.includes('selam') || message.includes('hoş geldin') || message.includes('hoş geldiniz')) {
+    return 'Merhaba! Size nasıl yardımcı olabilirim?';
+  }
+
+  // **Teşekkürler**
+  if (message.includes('teşekkür') || message.includes('sağ ol') || message.includes('teşekkür ederim') || message.includes('çok teşekkür ederim') || message.includes('sağ olun')) {
+    return 'Rica ederim, her zaman yardımcı olmaya hazırım!';
+  }
+
+  // **Nasılsınız / Nasılsın?**
+  if (message.includes('nasılsın') || message.includes('nasılsınız') || message.includes('iyi misin') || message.includes('iyi misiniz')) {
+    return 'Ben iyiyim, teşekkür ederim! Siz nasılsınız?';
+  }
+
+  // **İyi dilekler**
+  if (message.includes('iyi günler') || message.includes('iyi akşamlar') || message.includes('iyi geceler') || message.includes('günaydın')) {
+    return 'İyi günler dilerim! Yardımcı olabileceğim bir şey var mı?';
+  }
+
+  // **Kapanış ve veda**
+  if (message.includes('hoşça kal') || message.includes('güle güle') || message.includes('veda') || message.includes('görüşürüz')) {
+    return 'Hoşça kalın! Yardımcı olabileceğim başka bir şey var mı?';
+  }
+
+  // **Hava durumu**
+  if (message.includes('hava durumu') || message.includes('hava') || message.includes('yağmur') || message.includes('güneşli') || message.includes('kar')) {
+    return 'Hava durumu hakkında bilgi almak için internetten bakabilirsiniz.';
+  }
+
+  // **Yardım talepleri**
+  if (message.includes('yardım') || message.includes('yardımcı ol') || message.includes('bana yardım et')) {
+    return 'Size nasıl yardımcı olabilirim?';
+  }
+
+  // **Haberler ve güncel olaylar**
+  if (message.includes('haber') || message.includes('güncel') || message.includes('son dakika') || message.includes('bugün') || message.includes('dünya')) {
+    return 'En güncel haberleri soldaki menüden seçebilirsiniz.';
+  }
+
+  // **Teknoloji, mobil, yazılım vs.**
+  if (message.includes('teknoloji') || message.includes('yazılım') || message.includes('mobil') || message.includes('elektronik') || message.includes('akıllı telefon')) {
+    return 'Teknolojik gelişmeler hakkında bilgi almak için bu kategoriyi seçebilirsiniz.';
+  }
+
+  // **Film, kültür, sanat**
+  if (message.includes('film') || message.includes('sinema') || message.includes('dizi') || message.includes('kültür') || message.includes('sanat')) {
+    return 'Yeni filmler ve diziler hakkında konuşmak isterseniz, kültür kategorisine göz atabilirsiniz.';
+  }
+
+  // **Spor**
+  if (message.includes('spor') || message.includes('futbol') || message.includes('basketbol') || message.includes('tenis') || message.includes('olimpiyat')) {
+    return 'Spor haberlerini takip edebilir, futbol, basketbol gibi sporlara göz atabilirsiniz.';
+  }
+
+  // **Sağlık ve yaşam**
+  if (message.includes('sağlık') || message.includes('hastalık') || message.includes('diyet') || message.includes('spor salonu') || message.includes('egzersiz')) {
+    return 'Sağlık konularında her zaman dikkatli olun, yaşam tarzı hakkında öneriler almak isterseniz yardımcı olabilirim.';
+  }
+
+  // **Yiyecek, içecek, restoranlar**
+  if (message.includes('yemek') || message.includes('restoran') || message.includes('kafeler') || message.includes('kahve') || message.includes('tatlı') || message.includes('burger')) {
+    return 'Yeni restoranlar ve yiyecek önerileri hakkında konuşmak isterseniz, kültür ve yaşam kategorilerine göz atabilirsiniz.';
+  }
+
+  // **Eğitim, okullar, üniversiteler**
+  if (message.includes('eğitim') || message.includes('üniversite') || message.includes('okul') || message.includes('dersler') || message.includes('sınav')) {
+    return 'Eğitimle ilgili en son gelişmeleri takip edebilir, okul ve üniversiteye dair içeriklere göz atabilirsiniz.';
+  }
+
+  // **Tatiller, seyahat**
+  if (message.includes('tatil') || message.includes('seyahat') || message.includes('yolculuk') || message.includes('otobüs') || message.includes('uçak')) {
+    return 'Seyahat hakkında bilgiler ve tatil önerileri almak isterseniz, kültür kategorisini ziyaret edebilirsiniz.';
+  }
+
+  // **Ekonomi**
+  if (message.includes('ekonomi') || message.includes('piyasalar') || message.includes('faiz') || message.includes('dolar') || message.includes('borsa') || message.includes('enflasyon')) {
+    return 'Ekonomi ile ilgili gelişmeler ve finans haberlerini takip edebilirsiniz.';
+  }
+
+  // **Anlamadım / Farklı cümleler**
+  if (message.includes('anlamadım') || message.includes('ne dediğini anlamıyorum') || message.includes('bunu anlamıyorum')) {
+    return 'Üzgünüm, bunu anlayamadım. Lütfen başka bir şey deneyin.';
+  }
+
+  // **Zaman ve saat**
+  if (message.includes('saat') || message.includes('zaman') || message.includes('bugün') || message.includes('yıl') || message.includes('ay')) {
+    return 'Zamanı öğrenmek için internetten saat bakabilirsiniz.';
+  }
+
+  // **Müzik, konser**
+  if (message.includes('müzik') || message.includes('şarkı') || message.includes('konser') || message.includes('albüm')) {
+    return 'Müzik ve konser etkinliklerini takip edebilirsiniz.';
+  }
+
+  // **Yavaş, hızlı**
+  if (message.includes('yavaş') || message.includes('hızlı') || message.includes('geç kaldım') || message.includes('ne kadar sürer')) {
+    return 'Yavaş ya da hızlı gitmek bazen önemli olabilir, ama size yardımcı olmak için buradayım!';
+  }
+
+  // **Yaşam tarzı, hobiler**
+  if (message.includes('hobiler') || message.includes('yürüyüş') || message.includes('dağcılık') || message.includes('okuma') || message.includes('resim yapma')) {
+    return 'Yaşam tarzınızla ilgili her türlü konuşmayı yapabiliriz. Hangi hobilerle ilgileniyorsunuz?';
+  }
+
+  // **Güncel gelişmeler**
+  if (message.includes('gelişmeler') || message.includes('değişiklik') || message.includes('güncel')) {
+    return 'Güncel gelişmeleri takip etmek her zaman önemlidir. Haberleri takip edebilirsiniz.';
+  }
+
+  // **Üzerine düşünmemi istediğiniz bir şey?**
+  if (message.includes('düşün') || message.includes('akıl')) {
+    return 'Üzerinde düşünmek için derinlemesine sohbet edebiliriz. Ne hakkında düşünmek istersiniz?';
+  }
+
+  // **Yapay Zeka ve bilim**
+  if (message.includes('yapay zeka') || message.includes('bilim') || message.includes('araştırma')) {
+    return 'Yapay zeka ve bilim hakkında sohbet edebiliriz, çok geniş bir konu!';
+  }
+
+  // **Bilmiyorum / Bilgi**
+  if (message.includes('bilmiyorum') || message.includes('bilgi') || message.includes('nasıl yaparım') || message.includes('yardım et')) {
+    return 'Bilmiyorsanız, birlikte araştırabiliriz. Yardımcı olmak için buradayım!';
+  }
+
+  // **Kişisel gelişim**
+  if (message.includes('gelişim') || message.includes('kendimi geliştirmek') || message.includes('motivasyon') || message.includes('öz güven')) {
+    return 'Kişisel gelişim hakkında öneriler almak isterseniz, size yardımcı olabilirim.';
+  }
+
+
+    // Belirgin olmayan, tanımadık ifadeler
+    return 'Üzgünüm, bunu anlayamadım. Lütfen başka bir şey deneyin.';
+  }
+
+  // Mesaj ekleme fonksiyonu
+  function addMessage(text, sender) {
+    const div = document.createElement('div');
+    div.classList.add('message', sender);
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Form submit olayı
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const userMsg = chatInput.value.trim();
+    if(userMsg === '') return;
+
+    addMessage(userMsg, 'user');
+    chatInput.value = '';
+    chatSubmitBtn.disabled = true;
+
+    setTimeout(() => {
+      const botReply = getBotResponse(userMsg);
+      addMessage(botReply, 'bot');
+    }, 700);
+  });
+</script>
+
+</body>
+</html>
